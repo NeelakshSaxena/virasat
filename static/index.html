@@ -5,94 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virasat: family memories</title>
 <style>
-  :root { --paper:#faf6ee; --ink:#241f1a; --soft:#6b6056; --line:#e2d8c6; --accent:#9a3b1f; --card:#fffdf8; }
+  :root { --paper:#fbf6ec; --ink:#2a211b; --soft:#6f6257; --line:#e8dcc6; --accent:#8f2f1d; --gold:#c9861a;
+    --card:#fffdf8; --on-accent:#fff8ef; --shadow:0 1px 2px #4a2a1012, 0 8px 24px #4a2a1010; }
   @media (prefers-color-scheme: dark) {
-    :root { --paper:#1b1815; --ink:#f0e9de; --soft:#b3a797; --line:#3a332b; --accent:#e8916f; --card:#242019; }
+    :root { --paper:#181412; --ink:#f2eade; --soft:#b9ad9d; --line:#3b322a; --accent:#ee9a72; --gold:#e6ad4a;
+      --card:#221d19; --on-accent:#241008; --shadow:0 8px 24px #0005; }
   }
-  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 Georgia, "Noto Serif", serif; }
-  main { max-width:42rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
-  h1, h2 { color:var(--accent); margin:0 0 .5rem; }
-  h2 { font-size:1.15rem; }
-  p.sub { margin-top:-.25rem; color:var(--soft); }
-  form, article, details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
-  summary { cursor:pointer; color:var(--accent); font-weight:bold; }
-  details form { border:0; padding:0; margin:.75rem 0 0; }
-  label { display:block; margin-bottom:.75rem; }
-  input, textarea, select { display:block; box-sizing:border-box; width:100%; font:inherit; color:inherit;
-    background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:.5rem; }
-  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--accent); padding:.4rem .85rem;
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.65 Georgia, "Noto Serif", serif; }
+  .wrap { max-width:68rem; margin:0 auto; padding:0 1.25rem; }
+  a { color:var(--accent); }
+  h1, h2, h3 { line-height:1.2; margin:0 0 .6rem; }
+  h2 { font-size:1.7rem; color:var(--accent); }
+  h3 { font-size:1.1rem; }
+
+  header.hero { position:relative; min-height:26rem; display:flex; align-items:flex-end; color:#fff8ef;
+    background:linear-gradient(180deg, #1a0f0833 0%, #1a0f08e8 82%), url(/media/mango-tree.jpg) center/cover; }
+  header.hero .wrap { width:100%; padding-top:6rem; padding-bottom:2.5rem; }
+  .hero h1 { font-size:clamp(2.8rem, 8vw, 4.6rem); margin:0; letter-spacing:.01em; }
+  .hero .tag { font-size:clamp(1.15rem, 2.6vw, 1.5rem); margin:.3rem 0 .8rem; max-width:36rem; }
+  .hero p { max-width:40rem; margin:0 0 1.4rem; opacity:.92; }
+  .hero a { display:inline-block; text-decoration:none; border-radius:999px; padding:.6rem 1.3rem; margin:0 .6rem .5rem 0;
+    border:1px solid #fff8ef88; color:#fff8ef; }
+  .hero a.solid { background:#f0b341; border-color:#f0b341; color:#2a1606; font-weight:bold; }
+
+  section.band { padding:3rem 0 1rem; }
+  .lead { color:var(--soft); max-width:42rem; margin-top:-.2rem; }
+  .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fit, minmax(14.5rem, 1fr)); }
+  figure.step { margin:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+  figure.step img { width:100%; height:10rem; object-fit:cover; display:block; }
+  figure.step figcaption { padding:.9rem 1rem 1.1rem; }
+  figure.step small, .meta { color:var(--soft); font-size:.85rem; }
+  .num { color:var(--gold); font-weight:bold; }
+
+  .box, form, article { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.25rem; box-shadow:var(--shadow); }
+  blockquote { margin:.5rem 0; padding-left:.9rem; border-left:3px solid var(--gold); }
+
+  nav.tabs { position:sticky; top:0; z-index:2; background:var(--paper); border-bottom:1px solid var(--line); margin-top:2.5rem; }
+  nav.tabs .wrap { display:flex; gap:.25rem; overflow-x:auto; }
+  nav.tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; color:var(--soft);
+    padding:.85rem 1rem; white-space:nowrap; }
+  nav.tabs button[aria-selected=true] { color:var(--accent); border-bottom-color:var(--accent); font-weight:bold; }
+  .panel { padding:1.6rem 0 3rem; min-height:24rem; }
+  .narrow { max-width:40rem; margin:0 auto; }
+
+  label { display:block; margin-bottom:.85rem; }
+  input, textarea, select { display:block; width:100%; font:inherit; color:inherit; background:var(--paper);
+    border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; }
+  button { font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--accent); padding:.4rem 1rem;
     background:transparent; color:var(--accent); }
-  button.primary { background:var(--accent); color:var(--paper); }
+  button.primary { background:var(--accent); color:var(--on-accent); }
   button:disabled { opacity:.5; cursor:wait; }
-  .meta, .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
-  .meta { color:var(--soft); font-size:.9rem; }
-  .words { white-space:pre-line; }
-  .english { color:var(--soft); border-left:3px solid var(--line); padding-left:.75rem; white-space:pre-line; }
-  blockquote { margin:.5rem 0; font-style:italic; }
-  audio { width:100%; }
-  img { max-width:100%; border-radius:6px; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+
+  #filters { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.2rem; }
+  #filters button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
+  #list { columns:2 22rem; column-gap:1.1rem; }
+  #list article { break-inside:avoid; margin:0 0 1.1rem; }
+  .who { display:flex; gap:.7rem; align-items:center; margin-bottom:.6rem; }
+  .avatar { width:2.6rem; height:2.6rem; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:#2a1606; font-weight:bold; flex:none; }
+  .who div:last-child { line-height:1.35; }
+  .badge { font-size:.75rem; border:1px solid var(--line); border-radius:999px; padding:0 .55rem; margin-left:.3rem; }
+  .badge.private { border-color:var(--accent); color:var(--accent); }
+  .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+  article .row button { font-size:.85rem; padding:.25rem .8rem; }
+  .words { white-space:pre-line; font-size:1.05rem; }
+  .english { color:var(--soft); white-space:pre-line; font-size:.95rem; border-top:1px dashed var(--line); padding-top:.6rem; }
+  audio { width:100%; margin-top:.3rem; }
+  article img { width:100%; border-radius:10px; }
   .status { min-height:1.6em; }
   [hidden] { display:none !important; }
-  a { color:var(--accent); }
+  footer { border-top:1px solid var(--line); padding:1.5rem 0 2.5rem; color:var(--soft); font-size:.85rem; }
 </style>
 </head>
 <body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Virasat</h1>
+    <p class="tag">The stories your family tells, kept in their own words.</p>
+    <p>Grandparents speak in their own language. Old letters sit in trunks. Virasat writes them down, translates them for
+      the grandchildren, keeps secrets private, and reads a story back in a loved one’s voice, only with their permission.</p>
+    <a class="solid" href="#app">Open the family vault</a>
+    <a href="#how">See how it works</a>
+  </div>
+</header>
+
 <main>
-  <h1>Virasat</h1>
-  <p class="sub">The stories your family tells, kept in their own words. <a href="/book" target="_blank">Open the family book</a></p>
-
-  <form id="ask">
-    <h2>Ask your family</h2>
-    <label>Your question <input name="question" maxlength="500" placeholder="What was Dadi's first home like?"></label>
-    <div class="row">
-      <button type="button" class="record" data-label="Ask by voice">Ask by voice</button>
-      <button class="primary">Ask</button>
-    </div>
-    <div class="status" role="status" aria-live="polite"></div>
-    <div id="answer"></div>
-  </form>
-
-  <form id="add">
-    <h2>Save a memory</h2>
-    <label>Whose memory is it? <input name="teller" required maxlength="80" list="people" placeholder="Dadi"></label>
-    <datalist id="people"></datalist>
-    <label>What is it?
-      <select name="kind">
-        <option value="story">A story (speak or write it)</option>
-        <option value="letter">A letter or page (scan or photo of it)</option>
-        <option value="photo">A family photo</option>
-      </select>
-    </label>
-    <label data-for="letter">Language of the letter <select name="language"></select></label>
-    <label data-for="story photo"><span id="textlabel">Write it,</span> <textarea name="text" rows="3"></textarea></label>
-    <label><span id="filelabel">or choose a recording</span> <input type="file" name="file"></label>
-    <div class="row">
-      <button type="button" class="record" data-for="story" data-label="Record now">Record now</button>
-      <button class="primary">Save memory</button>
-    </div>
-    <div class="status" role="status" aria-live="polite"></div>
-  </form>
-
-  <details>
-    <summary>Family voices (with permission)</summary>
-    <form id="consent">
-      <p>A voice is made only from a recording of the person saying yes. They should read this aloud themselves,
-        in their own language, for 10 to 15 seconds:</p>
-      <blockquote id="statement"></blockquote>
-      <label>Their name, exactly as on their memories <input name="person" required maxlength="80" list="people"></label>
-      <label>Language they will speak <select name="language"></select></label>
-      <label>Recording <input type="file" name="audio" accept="audio/*"></label>
-      <div class="row">
-        <button type="button" class="record" data-label="Record permission">Record permission</button>
-        <button class="primary">Make their voice</button>
+  <section class="band" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">Built on Sarvam’s speech, translation, document and language models for Indian languages.</p>
+      <div class="grid">
+        <figure class="step"><img src="/media/mangoes.jpg" alt="Raw and cut mangoes">
+          <figcaption><h3><span class="num">1.</span> Tell it</h3>Speak a story, or write it. It is transcribed with speaker labels and translated.
+            <br><small>Saaras speech-to-text, Mayura translation</small></figcaption></figure>
+        <figure class="step"><img src="/media/letter.jpg" alt="An old handwritten letter">
+          <figcaption><h3><span class="num">2.</span> Scan it</h3>Photograph a letter or a page of a diary. The handwriting becomes text you can correct.
+            <br><small>Sarvam Vision document reading</small></figcaption></figure>
+        <figure class="step"><img src="/media/bangle.jpg" alt="A gold bangle with pearls">
+          <figcaption><h3><span class="num">3.</span> Guard it</h3>Secrets are flagged private. They stay out of answers and the family book. You can change the flag.
+            <br><small>Sarvam Prism decisions</small></figcaption></figure>
+        <figure class="step"><img src="/media/station.jpg" alt="An old photograph of Hyderabad railway station">
+          <figcaption><h3><span class="num">4.</span> Ask and hear</h3>Ask a question and get an answer that names whose story it came from. Or hear it in their voice.
+            <br><small>Sarvam 105B, Bulbul and voice cloning</small></figcaption></figure>
       </div>
-      <div class="status" role="status" aria-live="polite"></div>
-    </form>
-    <div id="voices"></div>
-  </details>
+    </div>
+  </section>
 
-  <section id="list" aria-label="Saved memories"></section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Real voices, as Sarvam hears them</h2>
+      <p class="lead">Two real Hindi speakers from the open FLEURS dataset. They are not part of the demo family, and their voices are not copied.</p>
+      <div class="grid" id="samples"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="app" aria-label="Family vault">
+    <div class="wrap" role="tablist">
+      <button type="button" role="tab" data-tab="memories" aria-selected="true">Memories</button>
+      <button type="button" role="tab" data-tab="askpanel" aria-selected="false">Ask your family</button>
+      <button type="button" role="tab" data-tab="addpanel" aria-selected="false">Save a memory</button>
+      <button type="button" role="tab" data-tab="voicepanel" aria-selected="false">Family voices</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <section class="panel" id="memories" role="tabpanel">
+      <p class="meta">The family shown here is invented, to demonstrate the app. <a href="/book" target="_blank">Open the printable family book</a></p>
+      <div id="filters" role="group" aria-label="Show memories from"></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="panel" id="askpanel" role="tabpanel" hidden>
+      <form id="ask" class="narrow">
+        <h2>Ask your family</h2>
+        <label>Your question <input name="question" maxlength="500" placeholder="What was Dada’s first salary?"></label>
+        <div class="row">
+          <button type="button" class="record" data-label="Ask by voice">Ask by voice</button>
+          <button class="primary">Ask</button>
+        </div>
+        <div class="status" role="status" aria-live="polite"></div>
+        <div id="answer"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="addpanel" role="tabpanel" hidden>
+      <form id="add" class="narrow">
+        <h2>Save a memory</h2>
+        <label>Whose memory is it? <input name="teller" required maxlength="80" list="people" placeholder="Dadi"></label>
+        <datalist id="people"></datalist>
+        <label>What is it?
+          <select name="kind">
+            <option value="story">A story (speak or write it)</option>
+            <option value="letter">A letter or page (scan or photo of it)</option>
+            <option value="photo">A family photo</option>
+          </select>
+        </label>
+        <label data-for="letter">Language of the letter <select name="language"></select></label>
+        <label data-for="story photo"><span id="textlabel">Write it,</span> <textarea name="text" rows="3"></textarea></label>
+        <label><span id="filelabel">or choose a recording</span> <input type="file" name="file"></label>
+        <div class="row">
+          <button type="button" class="record" data-for="story" data-label="Record now">Record now</button>
+          <button class="primary">Save memory</button>
+        </div>
+        <div class="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="voicepanel" role="tabpanel" hidden>
+      <form id="consent" class="narrow">
+        <h2>Family voices, with permission</h2>
+        <p>A voice is made only from a recording of the person saying yes. They should read this aloud themselves,
+          in their own language, for 10 to 15 seconds:</p>
+        <blockquote id="statement"></blockquote>
+        <label>Their name, exactly as on their memories <input name="person" required maxlength="80" list="people"></label>
+        <label>Language they will speak <select name="language"></select></label>
+        <label>Recording <input type="file" name="audio" accept="audio/*"></label>
+        <div class="row">
+          <button type="button" class="record" data-label="Record permission">Record permission</button>
+          <button class="primary">Make their voice</button>
+        </div>
+        <div class="status" role="status" aria-live="polite"></div>
+        <div id="voices"></div>
+      </form>
+    </section>
+  </div>
 </main>
+
+<footer><div class="wrap">
+  Photos are public domain or CC0, from <a href="https://huggingface.co/datasets/Spawning/PD12M">Spawning/PD12M</a>.
+  The two recordings are from <a href="https://huggingface.co/datasets/google/fleurs">google/fleurs</a>, CC-BY 4.0, converted to MP3.
+  The demo family and its stories are invented; their voices are synthetic.
+</div></footer>
+
 <script>
 const $ = s => document.querySelector(s);
 const LANGUAGES = {'hi-IN':'Hindi', 'bn-IN':'Bengali', 'en-IN':'English', 'gu-IN':'Gujarati', 'kn-IN':'Kannada',
@@ -231,11 +338,13 @@ function card(m) {
     try { await action(); } catch (e) { status.textContent = e.message; }
     b.disabled = false;
   };
-  const meta = el('div', '', 'meta');
-  meta.append(el('strong', m.teller), el('span', m.kind), el('span', LANGUAGES[m.language] || m.language || ''),
-    el('span', m.created.replace('T', ' ')));
-  if (m.edited) meta.append(el('span', 'corrected by hand'));
-  box.append(meta);
+  const who = el('div', '', 'who'), info = el('div');
+  const name = el('div'); name.append(el('strong', m.teller));
+  if (m.private) name.append(el('span', 'private', 'badge private'));
+  if (m.edited) name.append(el('span', 'corrected by hand', 'badge'));
+  info.append(name, el('div', [m.kind, LANGUAGES[m.language] || m.language, m.created.slice(0, 10)].filter(Boolean).join(' · '), 'meta'));
+  who.append(el('div', m.teller.slice(0, 1).toUpperCase(), 'avatar'), info);
+  box.append(who);
   if (m.file && m.kind !== 'story') { const img = el('img'); img.src = m.file; img.alt = m.kind + ' from ' + m.teller; box.append(img); }
   const several = new Set(m.turns.map(t => t.speaker)).size > 1;
   if (several) m.turns.forEach(t => box.append(el('p', 'Speaker ' + (Number(t.speaker) + 1) + ': ' + t.text)));
@@ -263,14 +372,46 @@ function card(m) {
     status.replaceChildren(el('p', 'A copied voice, made with permission:', 'meta'), a);
     a.play().catch(() => {});
   }), 'primary'));
+  if (m.credit) box.append(el('p', m.credit, 'meta'));
   box.append(actions, status);
   return box;
+}
+
+let memories = [], shown = '';
+function showMemories() {
+  const people = [...new Set(memories.map(m => m.teller))].sort();
+  if (!people.includes(shown)) shown = '';
+  $('#filters').replaceChildren(...['', ...people].map(person => {
+    const b = button(person || 'Everyone', () => { shown = person; showMemories(); });
+    b.setAttribute('aria-pressed', person === shown);
+    return b;
+  }));
+  const items = memories.filter(m => !shown || m.teller === shown);
+  $('#list').replaceChildren(...(items.length ? items.map(card) : [el('p', 'No memories yet. Use "Save a memory".')]));
+}
+
+document.querySelectorAll('[role=tab]').forEach(tab => tab.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(t => {
+    t.setAttribute('aria-selected', t === tab);
+    document.getElementById(t.dataset.tab).hidden = t !== tab;
+  });
+});
+
+async function showSamples() {
+  const credits = await getJSON('/media/credits.json');
+  $('#samples').replaceChildren(...Object.entries(credits).filter(([file]) => file.endsWith('.mp3')).map(([file, c]) => {
+    const box = el('div', '', 'box'), audio = el('audio');
+    audio.controls = true; audio.preload = 'none'; audio.src = '/media/' + file;
+    box.append(audio, el('p', c.heard, 'words'), el('p', 'Machine translation: ' + c.english, 'english'),
+      el('p', 'Speaker from google/fleurs, CC-BY 4.0', 'meta'));
+    return box;
+  }));
 }
 
 async function load() {
   try {
     const [items, voices] = await Promise.all([getJSON('/api/memories'), getJSON('/api/voices')]);
-    $('#list').replaceChildren(...(items.length ? items.map(card) : [el('p', 'No memories yet.')]));
+    memories = items; showMemories();
     $('#people').replaceChildren(...[...new Set(items.map(m => m.teller))].map(n => new Option(n)));
     $('#voices').replaceChildren(...voices.map(v => {
       const row = el('div', '', 'row');
@@ -285,6 +426,7 @@ async function load() {
   } catch (e) { $('#list').replaceChildren(el('p', e.message)); }
 }
 load();
+showSamples().catch(() => $('#samples').replaceChildren(el('p', 'The samples could not be loaded.')));
 </script>
 </body>
 </html>

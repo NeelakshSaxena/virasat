@@ -31,7 +31,7 @@ def _prepare(db):
     db.execute(
         "CREATE TABLE IF NOT EXISTS memory (id TEXT PRIMARY KEY, created TEXT, teller TEXT, language TEXT,"
         " text TEXT, english TEXT, turns TEXT, file TEXT, private INTEGER, private_score REAL,"
-        " kind TEXT NOT NULL DEFAULT 'story', edited INTEGER NOT NULL DEFAULT 0)"
+        " kind TEXT NOT NULL DEFAULT 'story', edited INTEGER NOT NULL DEFAULT 0, credit TEXT NOT NULL DEFAULT '')"
     )
     columns = {r["name"] for r in db.execute("PRAGMA table_info(memory)")}
     if "audio" in columns:  # vaults made before letters and photos existed
@@ -40,6 +40,8 @@ def _prepare(db):
         db.execute("ALTER TABLE memory ADD COLUMN kind TEXT NOT NULL DEFAULT 'story'")
     if "edited" not in columns:
         db.execute("ALTER TABLE memory ADD COLUMN edited INTEGER NOT NULL DEFAULT 0")
+    if "credit" not in columns:
+        db.execute("ALTER TABLE memory ADD COLUMN credit TEXT NOT NULL DEFAULT ''")
     db.execute(
         "CREATE TABLE IF NOT EXISTS voice (person TEXT PRIMARY KEY, voice_id TEXT, consent_file TEXT,"
         " consent_text TEXT, agreed_score REAL, created TEXT)"

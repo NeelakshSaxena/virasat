@@ -4,7 +4,7 @@
     python scripts\\seed_demo.py letter photo voice    # only these
 
 Every voice here is synthetic (Bulbul), including the "permission" recording.
-The letter is drawn with the Windows font Ink Free; the photo is a simple drawing.
+The letter is drawn with the Windows font Ink Free; the photos are public-domain stand-ins.
 """
 
 import base64
@@ -70,14 +70,15 @@ def letter():
 
 
 def photo():
-    scene = Image.new("RGB", (640, 420), "#bfe3f5")
-    draw = ImageDraw.Draw(scene)
-    draw.rectangle((0, 320, 640, 420), fill="#7a9a4a")
-    draw.rectangle((295, 190, 345, 340), fill="#6b4a2b")
-    draw.ellipse((170, 40, 470, 240), fill="#2f6b32")
-    for x, y in ((230, 120), (300, 170), (380, 100), (410, 180), (260, 190)):
-        draw.ellipse((x, y, x + 24, y + 32), fill="#f2b21f")
-    save("Kamla (Dadi)", "photo", "tree.png", picture(scene), text="हमारे आँगन वाला आम का पेड़")
+    """Real public-domain pictures from scripts/fetch_media.py, standing in for family photos."""
+    for teller, name, note in (
+        ("Kamla (Dadi)", "mango-tree", "आँगन वाले आम के पेड़ जैसा"),
+        ("Ramesh (Dada)", "station", "ऐसा ही था हमारा रेलवे स्टेशन"),
+        ("Anima (Nani)", "durga", "আমাদের গ্রামের দুর্গাপূজার মতো"),
+    ):
+        credit = "Stand-in photo: public domain or CC0, from Spawning/PD12M"
+        save(teller, "photo", f"{name}.jpg", (ROOT / "static" / "media" / f"{name}.jpg").read_bytes(),
+             text=note, credit=credit)
 
 
 def voice():

@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -34,6 +35,7 @@ app = FastAPI(title="Virasat")
 # Local app: refuse other hostnames, so a web page can't reach it through DNS tricks.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 app.include_router(voice.router)
+app.mount("/media", StaticFiles(directory=Path(__file__).resolve().parent / "static" / "media"), name="media")
 
 
 @app.middleware("http")
@@ -75,6 +77,7 @@ def add_memory(
     kind: str = Form("story"),
     text: str = Form(""),
     language: str = Form("hi-IN"),
+    credit: str = Form("", max_length=200),
     file: UploadFile | None = None,
 ):
     """story: a recording or written words. letter: a scan. photo: a picture, with an optional note."""
@@ -125,9 +128,9 @@ def add_memory(
     with store.database() as db:
         db.execute(
             "INSERT INTO memory (id, created, teller, language, text, english, turns, file, private,"
-            " private_score, kind) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            " private_score, kind, credit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (memory_id, datetime.now().isoformat(timespec="seconds"), teller, language, text, english,
-             json.dumps(turns, ensure_ascii=False), saved, score >= PRIVATE_FROM, score, kind),
+             json.dumps(turns, ensure_ascii=False), saved, score >= PRIVATE_FROM, score, kind, credit.strip()),
         )
         return store.as_dict(store.get_memory(db, memory_id))
 
@@ -235,6 +238,8 @@ def book():
         if row["english"] and row["english"] != row["text"]:
             label = "Caption (machine-written)" if row["kind"] == "photo" else "Machine translation"
             parts.append(f'<p class="english"><small>{label}</small><br>{esc(row["english"])}</p>')
+        if row["credit"]:
+            parts.append(f'<p class="english"><small>{esc(row["credit"])}</small></p>')
         chapters.append(f"<article>{''.join(parts)}</article>")
     body = "".join(chapters) or "<p>No shareable memories yet.</p>"
     return (

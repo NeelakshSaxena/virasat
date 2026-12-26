@@ -6,7 +6,14 @@
 |---|---|---|---|
 | Family stories and letter | Written for this project; an invented family | Ours | Yes, `sample/family.json` |
 | Story and permission audio | Spoken by Bulbul | Generated | No |
-| Demo letter and picture | Drawn by `scripts/seed_demo.py` | Ours | No |
+| Demo letter | Drawn by `scripts/seed_demo.py` | Ours | No |
+| Photos on the home page and demo cards | [Spawning/PD12M](https://huggingface.co/datasets/Spawning/PD12M) | Public domain or CC0 | Yes, `static/media` |
+| Two real Hindi recordings on the home page | [google/fleurs](https://huggingface.co/datasets/google/fleurs) | CC-BY 4.0, converted to MP3 | Yes, `static/media` |
+
+Per-file addresses and licences are in `static/media/credits.json`. `scripts/fetch_media.py`
+rebuilds the folder (run `scripts/fetch_samples.py` first). The old letter picture is in French
+and only illustrates the idea. Real recordings are played as recordings: no voice from the web is
+cloned or presented as a family member.
 | Hindi speech with transcripts | [google/fleurs](https://huggingface.co/datasets/google/fleurs) | CC-BY 4.0 | No |
 | English handwriting lines | [Teklia/IAM-line](https://huggingface.co/datasets/Teklia/IAM-line) | Card says MIT; the original IAM database is for non-commercial research | No |
 | Hindi handwritten words | [Yashaswin13/Hindi_handwritten_dataset](https://huggingface.co/datasets/Yashaswin13/Hindi_handwritten_dataset) | None stated: local testing only | No |

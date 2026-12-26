@@ -1,0 +1,48 @@
+{
+  "mango-tree.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "CC0",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/d672d532-9819-5a2e-81d4-2e2795b4ead5.jpeg"
+  },
+  "mangoes.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "CC0",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/0346cf5d-2129-5047-8e21-f3f22894bb7a.jpeg"
+  },
+  "bangle.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "CC0",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/486e9f0a-4e1f-5ff7-9a4a-71c037c52a90.jpeg"
+  },
+  "station.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "Public domain",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/d7a7f044-6825-54cf-8585-b0c2349b74d2.jpeg"
+  },
+  "durga.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "CC0",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/90121512-23e2-5b2f-9de8-69e95e752fc5.jpeg"
+  },
+  "letter.jpg": {
+    "source": "Spawning/PD12M",
+    "licence": "CC0",
+    "url": "https://pd12m.s3.us-west-2.amazonaws.com/images/77d0fab0-cd93-596f-8c82-1e60d651f87c.jpeg"
+  },
+  "voice-woman.mp3": {
+    "source": "google/fleurs (converted to MP3)",
+    "licence": "CC-BY 4.0",
+    "url": "https://huggingface.co/datasets/google/fleurs",
+    "text": "कुतूहल गाँव में आधे घंटे टहलना समय की हानि नहीं है।",
+    "heard": "कुतूहल गाँव में आधे घंटे टहलना समय की हानि नहीं है।",
+    "english": "A half-hour walk in the village is not a waste of time."
+  },
+  "voice-man.mp3": {
+    "source": "google/fleurs (converted to MP3)",
+    "licence": "CC-BY 4.0",
+    "url": "https://huggingface.co/datasets/google/fleurs",
+    "text": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया, तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार कर दिया.",
+    "heard": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया, तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इंकार कर दिया।",
+    "english": "When the wounded were taken to hospital after the battle, about 40 other surviving prisoners stayed in the yard and refused to return to their cells."
+  }
+}
