@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virasat: family memories</title>
+<style>
+  :root { --paper:#faf6ee; --ink:#241f1a; --soft:#6b6056; --line:#e2d8c6; --accent:#9a3b1f; --card:#fffdf8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#1b1815; --ink:#f0e9de; --soft:#b3a797; --line:#3a332b; --accent:#e8916f; --card:#242019; }
+  }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 Georgia, "Noto Serif", serif; }
+  main { max-width:42rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+  h1 { margin:0; color:var(--accent); }
+  p.sub { margin-top:.25rem; color:var(--soft); }
+  form, article { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+  label { display:block; margin-bottom:.75rem; }
+  input, textarea { display:block; box-sizing:border-box; width:100%; font:inherit; color:inherit;
+    background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:.5rem; }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--accent); padding:.45rem .9rem;
+    background:transparent; color:var(--accent); }
+  button.primary { background:var(--accent); color:var(--paper); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .meta { color:var(--soft); font-size:.9rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+  .english { color:var(--soft); border-left:3px solid var(--line); padding-left:.75rem; }
+  audio { width:100%; }
+  #status { min-height:1.6em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Virasat</h1>
+  <p class="sub">The stories your family tells, kept in their own words.</p>
+
+  <form id="add">
+    <label>Who is telling it? <input name="teller" required maxlength="80" placeholder="Dadi"></label>
+    <label>Write it, <textarea name="text" rows="3"></textarea></label>
+    <label>or choose a recording <input type="file" name="audio" accept="audio/*"></label>
+    <button type="button" id="record">Record now</button>
+    <button class="primary">Save memory</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <section id="list" aria-label="Saved memories"></section>
+</main>
+<script>
+const form = document.getElementById('add'), status = document.getElementById('status');
+const record = document.getElementById('record'), list = document.getElementById('list');
+let recorder, recording;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;   // never innerHTML: stories are untrusted text
+  if (cls) node.className = cls;
+  return node;
+}
+
+async function request(url, options) {
+  const res = await fetch(url, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong.');
+  return body;
+}
+
+function card(m) {
+  const box = el('article');
+  const meta = el('div', '', 'meta');
+  meta.append(el('strong', m.teller), el('span', m.language || ''), el('span', m.created.replace('T', ' ')));
+  const toggle = el('button', m.private ? 'Private: make shareable' : 'Shareable: make private');
+  toggle.onclick = async () => {
+    try {
+      await request('/api/memories/' + m.id, {method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({private: !m.private})});
+      load();
+    } catch (e) { status.textContent = e.message; }
+  };
+  meta.append(toggle);
+  box.append(meta);
+  const speakers = new Set(m.turns.map(t => t.speaker));
+  if (speakers.size > 1) m.turns.forEach(t => box.append(el('p', 'Speaker ' + (Number(t.speaker) + 1) + ': ' + t.text)));
+  else box.append(el('p', m.text));
+  if (m.english && m.english !== m.text) box.append(el('p', 'Machine translation: ' + m.english, 'english'));
+  if (m.audio) { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = m.audio; box.append(a); }
+  return box;
+}
+
+async function load() {
+  try {
+    const items = await request('/api/memories');
+    list.replaceChildren(...(items.length ? items.map(card) : [el('p', 'No memories yet.')]));
+  } catch (e) { status.textContent = e.message; }
+}
+
+record.onclick = async () => {
+  if (recorder?.state === 'recording') return recorder.stop();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    const parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => parts.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const type = recorder.mimeType;
+      recording = new File(parts, type.includes('mp4') ? 'story.m4a' : 'story.webm', {type});
+      record.textContent = 'Record again';
+      status.textContent = 'Recording ready. Press "Save memory".';
+    };
+    recorder.start();
+    record.textContent = 'Stop recording';
+    status.textContent = 'Recording…';
+  } catch { status.textContent = 'The microphone is not available. Choose a file instead.'; }
+};
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (recorder?.state === 'recording') { status.textContent = 'Stop the recording first.'; return; }
+  const data = new FormData(form), save = form.querySelector('.primary');
+  if (!data.get('audio')?.size) data.delete('audio');
+  if (recording && !data.has('audio')) data.set('audio', recording);
+  save.disabled = true;
+  status.textContent = 'Saving. A recording can take a minute.';
+  try {
+    await request('/api/memories', {method:'POST', body:data});
+    form.reset(); recording = null; record.textContent = 'Record now';
+    status.textContent = 'Saved.';
+    load();
+  } catch (e) { status.textContent = e.message; }
+  finally { save.disabled = false; }
+};
+
+load();
+</script>
+</body>
+</html>

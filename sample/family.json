@@ -1,0 +1,37 @@
+{
+  "note": "An invented family, written for the public demo. Not real people.",
+  "stories": [
+    {
+      "teller": "Kamla (Dadi)",
+      "language": "hi-IN",
+      "speaker": "simran_en_customer",
+      "text": "जब मैं आठ साल की थी, हमारे आँगन में आम का एक बड़ा पेड़ था। गर्मियों में हम सब भाई-बहन उसी के नीचे सोते थे। माँ कच्चे आम का पना बनाती थीं और पूरा घर उसकी खुशबू से भर जाता था।"
+    },
+    {
+      "teller": "Kamla (Dadi)",
+      "language": "hi-IN",
+      "speaker": "simran_en_customer",
+      "text": "यह बात किसी को मत बताना। तुम्हारे पापा की पढ़ाई के लिए मैंने अपने सोने के कंगन बेच दिए थे। उन्हें आज तक नहीं पता।"
+    },
+    {
+      "teller": "Ramesh (Dada)",
+      "language": "hi-IN",
+      "speaker": "shubh_hi_devotional",
+      "text": "मेरी पहली नौकरी रेलवे में लगी थी। पहली तनख्वाह एक सौ बीस रुपये थी। उसमें से मैंने तुम्हारी दादी के लिए हरी चूड़ियाँ खरीदीं और बाकी पैसे पिताजी के हाथ में रख दिए।"
+    },
+    {
+      "teller": "Anima (Nani)",
+      "language": "bn-IN",
+      "speaker": "simran_en_customer",
+      "text": "দুর্গাপূজার সময় আমাদের গ্রামে সারা রাত যাত্রাপালা হত। আমি মায়ের কোলে বসে দেখতে দেখতে ঘুমিয়ে পড়তাম।"
+    }
+  ],
+  "letters": [
+    {
+      "from": "Kamla (Dadi)",
+      "to": "Meena",
+      "language": "hi-IN",
+      "text": "प्यारी मीना,\nइस साल आम खूब पके हैं। बारिश से पहले घर आ जाना। तुम्हारे लिए अचार बनाकर रखा है।\nढेर सारा प्यार,\nदादी"
+    }
+  ]
+}
