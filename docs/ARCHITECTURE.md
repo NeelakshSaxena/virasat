@@ -28,12 +28,12 @@ browser (record, upload, listen)
 ## Data
 
 - `memory`: one story, letter or photo. Holds the original file, the text, its language, translations, a `private` flag and who added it.
-- `consent`: who agreed to be cloned, the recording of them saying so, the date, and the voice ID.
+- `voice`: who agreed to be cloned, the recording of them saying so, what was heard, the date, and the voice ID.
 
 ## Rules the server enforces
 
-1. **No clone without consent.** A voice is created only from a stored recording of the person agreeing. Withdrawing consent deletes the voice at Sarvam.
-2. **The cloned voice reads only saved words.** It never speaks text a model wrote. "Ask Dadi" answers on screen (or in a standard Bulbul voice) and links to the memories it came from.
+1. **No clone without consent.** The voice is made from the permission recording itself, so the voice copied is the voice that agreed. One speaker only, and Sarvam Prism must score it as clear permission. Withdrawing deletes the voice at Sarvam and the audio made with it.
+2. **The cloned voice reads only the person's own recorded or handwritten words**, never typed or model-written text. A recording with two speakers cannot be read until the other person's words are removed. Ask Dadi answers in a standard Bulbul voice.
 3. **Private memories stay out** of Ask Dadi, the family book and the public demo. Prism only suggests the flag; a person can change it.
 4. **The public demo uses invented family data** and limits requests, so a stranger can't spend the credits.
 
@@ -43,3 +43,9 @@ browser (record, upload, listen)
 - **Cowork:** no API found.
 - **Dubbing:** nothing here needs it.
 - **Accounts and multiple families:** one family per install.
+
+## Known limits
+
+- No sign-in: privacy flags control what reaches answers, the book and a demo, not who can open the app.
+- A person could correct a transcript to say something else and have it read aloud. Corrected memories are labelled.
+- The permission check cannot tell a real person from a recording of one.

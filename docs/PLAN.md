@@ -4,6 +4,9 @@ Hackathon ends **Dec 30, 00:00 IST**. Dec 29 is the last full day. All times are
 
 ## Phases
 
+Phases 1 to 4 are built (Dec 27) and checked with invented data. Still to test with real
+people: the microphone buttons, a real handwritten letter and a real voice.
+
 | Phase | When | Build | Done when |
 |---|---|---|---|
 | 0. Public repo | Dec 26, tonight | Checkup, docs, push | Repo is public with today's commit; first update sent |

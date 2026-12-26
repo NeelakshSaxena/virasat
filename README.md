@@ -2,22 +2,22 @@
 
 A family memory vault (virasat: heritage), built for the Sarvam Year-End Hackathon, Open Initiative.
 
-## Status
+## What works
 
-Stories work: record, upload or write one and it is transcribed, translated and checked for privacy.
-Letters, the cloned voice, Ask Dadi and the family book are not built yet.
-See the [plan](docs/PLAN.md), [architecture](docs/ARCHITECTURE.md) and [data and results](docs/DATA.md).
+- **Stories:** record, upload or write one. It is transcribed with speaker labels, translated and checked for privacy.
+- **Letters:** a picture of a page becomes text and a translation.
+- **Photos:** get a machine-written caption; location data in the file is removed.
+- **Family voices:** the person records their permission, and only then can their own recorded or handwritten words be read in their voice. Withdrawing deletes the voice at Sarvam.
+- **Ask your family:** type or speak a question. The answer cites the memories it came from, or says nobody has told that story.
+- **Family book:** a printable page of everything that is not private.
 
-## Planned
+Words heard or read wrongly can be corrected on screen. See the [plan](docs/PLAN.md), [architecture](docs/ARCHITECTURE.md) and [data and results](docs/DATA.md).
 
-- Grandparents tell stories by voice.
-- Old letters are scanned and translated.
-- A cloned family voice reads them back, only after a recorded consent step.
-- "Ask Dadi" questions and answers over the stories.
-- Private memories are flagged.
-- Photos are captioned and a family book is compiled.
+It runs on your own computer with no sign-in. Anyone who can use that computer can see private memories.
 
 ## Run it
+
+Needs Python 3.11 and [ffmpeg](https://ffmpeg.org) (for voice permission recordings).
 
 ```powershell
 python -m venv venv
@@ -26,7 +26,8 @@ Copy-Item .env.example .env   # then put your Sarvam API key in .env
 .\venv\Scripts\python.exe -m uvicorn app:app
 ```
 
-Open http://127.0.0.1:8000. With the app running, `scripts/seed_demo.py` adds the invented family.
+Open http://127.0.0.1:8000. With the app running, `scripts/seed_demo.py` adds the invented family, including a
+synthetic permission recording. No real person's voice is used.
 Tests (no credits): `.\venv\Scripts\python.exe -m unittest`
 
 ## Sarvam checkup

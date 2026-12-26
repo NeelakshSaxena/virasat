@@ -11,42 +11,96 @@
   }
   body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 Georgia, "Noto Serif", serif; }
   main { max-width:42rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
-  h1 { margin:0; color:var(--accent); }
-  p.sub { margin-top:.25rem; color:var(--soft); }
-  form, article { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+  h1, h2 { color:var(--accent); margin:0 0 .5rem; }
+  h2 { font-size:1.15rem; }
+  p.sub { margin-top:-.25rem; color:var(--soft); }
+  form, article, details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+  summary { cursor:pointer; color:var(--accent); font-weight:bold; }
+  details form { border:0; padding:0; margin:.75rem 0 0; }
   label { display:block; margin-bottom:.75rem; }
-  input, textarea { display:block; box-sizing:border-box; width:100%; font:inherit; color:inherit;
+  input, textarea, select { display:block; box-sizing:border-box; width:100%; font:inherit; color:inherit;
     background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:.5rem; }
-  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--accent); padding:.45rem .9rem;
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--accent); padding:.4rem .85rem;
     background:transparent; color:var(--accent); }
   button.primary { background:var(--accent); color:var(--paper); }
   button:disabled { opacity:.5; cursor:wait; }
-  .meta { color:var(--soft); font-size:.9rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
-  .english { color:var(--soft); border-left:3px solid var(--line); padding-left:.75rem; }
+  .meta, .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+  .meta { color:var(--soft); font-size:.9rem; }
+  .words { white-space:pre-line; }
+  .english { color:var(--soft); border-left:3px solid var(--line); padding-left:.75rem; white-space:pre-line; }
+  blockquote { margin:.5rem 0; font-style:italic; }
   audio { width:100%; }
-  #status { min-height:1.6em; }
+  img { max-width:100%; border-radius:6px; }
+  .status { min-height:1.6em; }
+  [hidden] { display:none !important; }
+  a { color:var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <h1>Virasat</h1>
-  <p class="sub">The stories your family tells, kept in their own words.</p>
+  <p class="sub">The stories your family tells, kept in their own words. <a href="/book" target="_blank">Open the family book</a></p>
+
+  <form id="ask">
+    <h2>Ask your family</h2>
+    <label>Your question <input name="question" maxlength="500" placeholder="What was Dadi's first home like?"></label>
+    <div class="row">
+      <button type="button" class="record" data-label="Ask by voice">Ask by voice</button>
+      <button class="primary">Ask</button>
+    </div>
+    <div class="status" role="status" aria-live="polite"></div>
+    <div id="answer"></div>
+  </form>
 
   <form id="add">
-    <label>Who is telling it? <input name="teller" required maxlength="80" placeholder="Dadi"></label>
-    <label>Write it, <textarea name="text" rows="3"></textarea></label>
-    <label>or choose a recording <input type="file" name="audio" accept="audio/*"></label>
-    <button type="button" id="record">Record now</button>
-    <button class="primary">Save memory</button>
-    <div id="status" role="status" aria-live="polite"></div>
+    <h2>Save a memory</h2>
+    <label>Whose memory is it? <input name="teller" required maxlength="80" list="people" placeholder="Dadi"></label>
+    <datalist id="people"></datalist>
+    <label>What is it?
+      <select name="kind">
+        <option value="story">A story (speak or write it)</option>
+        <option value="letter">A letter or page (scan or photo of it)</option>
+        <option value="photo">A family photo</option>
+      </select>
+    </label>
+    <label data-for="letter">Language of the letter <select name="language"></select></label>
+    <label data-for="story photo"><span id="textlabel">Write it,</span> <textarea name="text" rows="3"></textarea></label>
+    <label><span id="filelabel">or choose a recording</span> <input type="file" name="file"></label>
+    <div class="row">
+      <button type="button" class="record" data-for="story" data-label="Record now">Record now</button>
+      <button class="primary">Save memory</button>
+    </div>
+    <div class="status" role="status" aria-live="polite"></div>
   </form>
+
+  <details>
+    <summary>Family voices (with permission)</summary>
+    <form id="consent">
+      <p>A voice is made only from a recording of the person saying yes. They should read this aloud themselves,
+        in their own language, for 10 to 15 seconds:</p>
+      <blockquote id="statement"></blockquote>
+      <label>Their name, exactly as on their memories <input name="person" required maxlength="80" list="people"></label>
+      <label>Language they will speak <select name="language"></select></label>
+      <label>Recording <input type="file" name="audio" accept="audio/*"></label>
+      <div class="row">
+        <button type="button" class="record" data-label="Record permission">Record permission</button>
+        <button class="primary">Make their voice</button>
+      </div>
+      <div class="status" role="status" aria-live="polite"></div>
+    </form>
+    <div id="voices"></div>
+  </details>
 
   <section id="list" aria-label="Saved memories"></section>
 </main>
 <script>
-const form = document.getElementById('add'), status = document.getElementById('status');
-const record = document.getElementById('record'), list = document.getElementById('list');
-let recorder, recording;
+const $ = s => document.querySelector(s);
+const LANGUAGES = {'hi-IN':'Hindi', 'bn-IN':'Bengali', 'en-IN':'English', 'gu-IN':'Gujarati', 'kn-IN':'Kannada',
+  'ml-IN':'Malayalam', 'mr-IN':'Marathi', 'od-IN':'Odia', 'pa-IN':'Punjabi', 'ta-IN':'Tamil', 'te-IN':'Telugu'};
+const STATEMENTS = {
+  'hi-IN': 'मैं अपनी मर्ज़ी से इजाज़त देती हूँ या देता हूँ कि यह ऐप मेरी आवाज़ की नकल बनाए और उसी आवाज़ में मेरी कहानियाँ और चिट्ठियाँ पढ़कर सुनाए। मैं जब चाहूँ यह इजाज़त वापस ले सकती या सकता हूँ।',
+  'en-IN': 'I give my permission for this app to copy my voice, and to use that voice to read my own stories and letters aloud. I can take this permission back whenever I want.'
+};
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -54,80 +108,182 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-
-async function request(url, options) {
+function button(label, action, cls) {
+  const b = el('button', label, cls); b.type = 'button'; b.onclick = () => action(b); return b;
+}
+async function send(url, options) {
   const res = await fetch(url, options);
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong.');
-  return body;
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong.');
+  }
+  return res;
+}
+const getJSON = async (url, options) => (await send(url, options)).json();
+const json = (method, data) => ({method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+
+document.querySelectorAll('select[name=language]').forEach(s => {
+  for (const [code, name] of Object.entries(LANGUAGES)) s.append(new Option(name, code));
+});
+
+// ---- recording, shared by the three forms ----
+const recordings = new Map();   // form -> File
+let active;                     // {recorder, form}
+document.querySelectorAll('.record').forEach(b => b.onclick = async () => {
+  const form = b.form, status = form.querySelector('.status');
+  if (active) {
+    if (active.form === form) active.recorder.stop();
+    else status.textContent = 'Stop the other recording first.';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    const parts = [], recorder = new MediaRecorder(stream);
+    active = {recorder, form};
+    recorder.ondataavailable = e => parts.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const type = recorder.mimeType;
+      recordings.set(form, new File(parts, type.includes('mp4') ? 'voice.m4a' : 'voice.webm', {type}));
+      active = null;
+      b.textContent = 'Record again';
+      status.textContent = 'Recording ready.';
+      if (form.id === 'ask') form.requestSubmit();
+    };
+    recorder.start();
+    b.textContent = 'Stop recording';
+    status.textContent = 'Recording…';
+  } catch { status.textContent = 'The microphone is not available.'; }
+});
+
+function onSubmit(form, waiting, run) {
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const status = form.querySelector('.status'), go = form.querySelector('.primary');
+    if (active?.form === form) { status.textContent = 'Stop the recording first.'; return; }
+    go.disabled = true;
+    status.textContent = waiting;
+    try {
+      status.textContent = await run(new FormData(form));
+      recordings.delete(form);
+      const b = form.querySelector('.record'); if (b) b.textContent = b.dataset.label;
+    } catch (e) { status.textContent = e.message; }
+    finally { go.disabled = false; }
+  };
 }
 
+// ---- add a memory ----
+const add = $('#add');
+function showFields() {
+  const kind = add.kind.value;
+  add.querySelectorAll('[data-for]').forEach(n => n.hidden = !n.dataset.for.split(' ').includes(kind));
+  $('#textlabel').textContent = kind === 'photo' ? 'A note about it (optional)' : 'Write it,';
+  $('#filelabel').textContent = {story:'or choose a recording', letter:'Picture of the page', photo:'The photo'}[kind];
+  add.file.accept = kind === 'story' ? 'audio/*' : 'image/jpeg,image/png,image/webp';
+}
+add.kind.onchange = () => { add.file.value = ''; recordings.delete(add); showFields(); };
+showFields();
+onSubmit(add, 'Saving. This can take a minute.', async data => {
+  if (!data.get('file')?.size) data.delete('file');
+  if (data.get('kind') === 'story' && recordings.has(add) && !data.has('file')) data.set('file', recordings.get(add));
+  if (data.get('kind') === 'letter') data.delete('text');
+  await send('/api/memories', {method:'POST', body:data});
+  add.reset(); showFields(); load();
+  return 'Saved.';
+});
+
+// ---- ask ----
+onSubmit($('#ask'), 'Looking through the family’s memories…', async data => {
+  if (recordings.has($('#ask'))) { data.delete('question'); data.set('audio', recordings.get($('#ask'))); }
+  $('#answer').replaceChildren();
+  const res = await getJSON('/api/ask', {method:'POST', body:data});
+  const out = [el('p', 'You asked: ' + res.question, 'meta')];
+  if (!res.answer) out.push(el('p', 'Nobody has told that story yet. Ask them, and save what they say.'));
+  else {
+    out.push(el('p', res.answer, 'words'));
+    if (res.audio) { const a = el('audio'); a.controls = true; a.src = 'data:audio/wav;base64,' + res.audio; out.push(a); }
+    for (const s of res.sources) out.push(el('p', '[' + s.number + '] ' + s.teller + ': ' + s.text, 'english'));
+    out.push(el('p', 'The answer is machine-written and read by a standard voice.', 'meta'));
+  }
+  $('#answer').replaceChildren(...out);
+  return '';
+});
+
+// ---- voices ----
+const consent = $('#consent');
+const showStatement = () => $('#statement').textContent = STATEMENTS[consent.language.value] || STATEMENTS['en-IN'];
+consent.language.onchange = showStatement; showStatement();
+onSubmit(consent, 'Listening to the permission and making the voice…', async data => {
+  if (!data.get('audio')?.size) data.delete('audio');
+  if (recordings.has(consent) && !data.has('audio')) data.set('audio', recordings.get(consent));
+  if (!data.has('audio')) throw new Error('Record or choose the permission first.');
+  await send('/api/voices', {method:'POST', body:data});
+  consent.reset(); showStatement(); load();
+  return 'Their voice is ready.';
+});
+
+// ---- list ----
 function card(m) {
-  const box = el('article');
-  const meta = el('div', '', 'meta');
-  meta.append(el('strong', m.teller), el('span', m.language || ''), el('span', m.created.replace('T', ' ')));
-  const toggle = el('button', m.private ? 'Private: make shareable' : 'Shareable: make private');
-  toggle.onclick = async () => {
-    try {
-      await request('/api/memories/' + m.id, {method:'PATCH', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({private: !m.private})});
-      load();
-    } catch (e) { status.textContent = e.message; }
+  const box = el('article'), status = el('div', '', 'status');
+  status.setAttribute('role', 'status');
+  const run = async (b, action) => {
+    b.disabled = true; status.textContent = 'Working…';
+    try { await action(); } catch (e) { status.textContent = e.message; }
+    b.disabled = false;
   };
-  meta.append(toggle);
+  const meta = el('div', '', 'meta');
+  meta.append(el('strong', m.teller), el('span', m.kind), el('span', LANGUAGES[m.language] || m.language || ''),
+    el('span', m.created.replace('T', ' ')));
+  if (m.edited) meta.append(el('span', 'corrected by hand'));
   box.append(meta);
-  const speakers = new Set(m.turns.map(t => t.speaker));
-  if (speakers.size > 1) m.turns.forEach(t => box.append(el('p', 'Speaker ' + (Number(t.speaker) + 1) + ': ' + t.text)));
-  else box.append(el('p', m.text));
-  if (m.english && m.english !== m.text) box.append(el('p', 'Machine translation: ' + m.english, 'english'));
-  if (m.audio) { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = m.audio; box.append(a); }
+  if (m.file && m.kind !== 'story') { const img = el('img'); img.src = m.file; img.alt = m.kind + ' from ' + m.teller; box.append(img); }
+  const several = new Set(m.turns.map(t => t.speaker)).size > 1;
+  if (several) m.turns.forEach(t => box.append(el('p', 'Speaker ' + (Number(t.speaker) + 1) + ': ' + t.text)));
+  else if (m.text) box.append(el('p', m.text, 'words'));
+  if (m.english && m.english !== m.text)
+    box.append(el('p', (m.kind === 'photo' ? 'Machine caption: ' : 'Machine translation: ') + m.english, 'english'));
+  if (m.file && m.kind === 'story') { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = m.file; box.append(a); }
+
+  const actions = el('div', '', 'row');
+  actions.append(button(m.private ? 'Private: make shareable' : 'Shareable: make private', b => run(b, async () => {
+    await send('/api/memories/' + m.id, json('PATCH', {private: !m.private})); load();
+  })));
+  actions.append(button('Correct the words', () => {
+    const edit = el('textarea'); edit.rows = 5; edit.value = m.text; edit.setAttribute('aria-label', 'Correct the words');
+    const save = button('Save correction', b => run(b, async () => {
+      await send('/api/memories/' + m.id, json('PATCH', {text: edit.value})); load();
+    }), 'primary');
+    status.textContent = '';
+    status.append(edit, save);
+    edit.focus();
+  }));
+  if (m.can_read) actions.append(button('Hear it in ' + m.teller + '’s voice', b => run(b, async () => {
+    const res = await send('/api/memories/' + m.id + '/reading', {method:'POST'});
+    const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(await res.blob());
+    status.replaceChildren(el('p', 'A copied voice, made with permission:', 'meta'), a);
+    a.play().catch(() => {});
+  }), 'primary'));
+  box.append(actions, status);
   return box;
 }
 
 async function load() {
   try {
-    const items = await request('/api/memories');
-    list.replaceChildren(...(items.length ? items.map(card) : [el('p', 'No memories yet.')]));
-  } catch (e) { status.textContent = e.message; }
+    const [items, voices] = await Promise.all([getJSON('/api/memories'), getJSON('/api/voices')]);
+    $('#list').replaceChildren(...(items.length ? items.map(card) : [el('p', 'No memories yet.')]));
+    $('#people').replaceChildren(...[...new Set(items.map(m => m.teller))].map(n => new Option(n)));
+    $('#voices').replaceChildren(...voices.map(v => {
+      const row = el('div', '', 'row');
+      row.append(el('span', v.person + ': permission given ' + v.created.slice(0, 10)),
+        button('Withdraw and delete voice', async b => {
+          b.disabled = true;
+          try { await send('/api/voices/' + encodeURIComponent(v.person), {method:'DELETE'}); load(); }
+          catch (e) { consent.querySelector('.status').textContent = e.message; b.disabled = false; }
+        }));
+      return row;
+    }));
+  } catch (e) { $('#list').replaceChildren(el('p', e.message)); }
 }
-
-record.onclick = async () => {
-  if (recorder?.state === 'recording') return recorder.stop();
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
-    const parts = [];
-    recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = e => parts.push(e.data);
-    recorder.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
-      const type = recorder.mimeType;
-      recording = new File(parts, type.includes('mp4') ? 'story.m4a' : 'story.webm', {type});
-      record.textContent = 'Record again';
-      status.textContent = 'Recording ready. Press "Save memory".';
-    };
-    recorder.start();
-    record.textContent = 'Stop recording';
-    status.textContent = 'Recording…';
-  } catch { status.textContent = 'The microphone is not available. Choose a file instead.'; }
-};
-
-form.onsubmit = async event => {
-  event.preventDefault();
-  if (recorder?.state === 'recording') { status.textContent = 'Stop the recording first.'; return; }
-  const data = new FormData(form), save = form.querySelector('.primary');
-  if (!data.get('audio')?.size) data.delete('audio');
-  if (recording && !data.has('audio')) data.set('audio', recording);
-  save.disabled = true;
-  status.textContent = 'Saving. A recording can take a minute.';
-  try {
-    await request('/api/memories', {method:'POST', body:data});
-    form.reset(); recording = null; record.textContent = 'Record now';
-    status.textContent = 'Saved.';
-    load();
-  } catch (e) { status.textContent = e.message; }
-  finally { save.disabled = false; }
-};
-
 load();
 </script>
 </body>
