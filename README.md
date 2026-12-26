@@ -4,7 +4,8 @@ A family memory vault (virasat: heritage), built for the Sarvam Year-End Hackath
 
 ## Status
 
-Early setup. The API checkup script is written; the app itself is not built yet.
+Early setup. The Sarvam API checkup passes; the app itself is not built yet.
+See the [plan](docs/PLAN.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Planned
 
