@@ -26,7 +26,16 @@ Copy-Item .env.example .env   # then put your Sarvam API key in .env
 .\venv\Scripts\python.exe -m uvicorn app:app
 ```
 
-Open http://127.0.0.1:8000. With the app running, `scripts/seed_demo.py` adds the invented family, including a
+On macOS or Linux:
+
+```bash
+python3 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env   # then put your Sarvam API key in .env
+venv/bin/python -m uvicorn app:app
+```
+
+Open http://127.0.0.1:8000. Without a key the page still opens, and saving a memory tells you the key is missing. With the app running, `scripts/seed_demo.py` adds the invented family, including a
 synthetic permission recording. No real person's voice is used.
 Tests (no credits): `.\venv\Scripts\python.exe -m unittest`
 

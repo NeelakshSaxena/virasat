@@ -26,9 +26,19 @@ PRIVATE_QUESTION = (
 )
 
 
+class MissingKey(RuntimeError):
+    """No Sarvam API key is set, so no Sarvam call can work."""
+
+
+MISSING_KEY = "Virasat has no Sarvam API key yet. Put yours after SARVAM_API_KEY= in the .env file, then try again."
+
+
 def api_key():
     load_dotenv(ROOT / ".env", override=True)
-    return os.environ["SARVAM_API_KEY"]
+    key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if not key:
+        raise MissingKey(MISSING_KEY)
+    return key
 
 
 @lru_cache

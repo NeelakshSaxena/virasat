@@ -77,6 +77,15 @@ class AppTest(unittest.TestCase):
             res = self.client.post("/api/memories", data={"teller": "D", "kind": kind}, files={"file": (name, b"MZ")})
             self.assertEqual(res.status_code, 415)
 
+    def test_missing_key_says_so(self):
+        self.fake["identify_language"].side_effect = pipeline.MissingKey(pipeline.MISSING_KEY)
+        reply = self.add()
+        self.assertEqual(reply.status_code, 503)
+        self.assertIn("SARVAM_API_KEY", reply.json()["detail"])
+        with mock.patch.dict("os.environ", {"SARVAM_API_KEY": "  "}), mock.patch.object(pipeline, "load_dotenv"):
+            with self.assertRaises(pipeline.MissingKey):
+                pipeline.api_key()
+
     def test_recording_is_kept_when_sarvam_fails(self):
         self.fake["transcribe"].side_effect = RuntimeError("down")
         with self.assertLogs(level="ERROR"):

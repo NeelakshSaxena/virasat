@@ -119,6 +119,9 @@ def add_memory(
         score = pipeline.private_probability("\n".join(filter(None, [text, english])))
     except HTTPException:
         raise
+    except pipeline.MissingKey:
+        kept = f" Your file is kept as data/vault/{saved}." if saved else ""
+        raise HTTPException(503, pipeline.MISSING_KEY + kept)
     except Exception:
         logging.exception("processing failed")
         kept = f" The file is kept as data/vault/{saved}." if saved else ""
@@ -153,6 +156,8 @@ def change_memory(memory_id: str, change: Change):
         if memory["kind"] != "photo":
             try:
                 english = pipeline.to_english(text, memory["language"])
+            except pipeline.MissingKey:
+                raise HTTPException(503, pipeline.MISSING_KEY)
             except Exception:
                 logging.exception("translation failed")
                 raise HTTPException(502, "Sarvam could not translate the correction. Try again.")
@@ -208,6 +213,8 @@ def ask(question: str = Form("", max_length=500), audio: UploadFile | None = Non
         sound = pipeline.narrate(spoken, language) if language in voice.LANGUAGES else None
     except HTTPException:
         raise
+    except pipeline.MissingKey:
+        raise HTTPException(503, pipeline.MISSING_KEY)
     except Exception:
         logging.exception("ask failed")
         raise HTTPException(502, "Sarvam could not answer just now. Try again.")

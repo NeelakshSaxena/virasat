@@ -66,6 +66,8 @@ def give_consent(audio: UploadFile, person: str = Form(..., max_length=80), lang
         kept = True
     except HTTPException:
         raise
+    except pipeline.MissingKey:
+        raise HTTPException(503, pipeline.MISSING_KEY)
     except Exception:
         logging.exception("voice creation failed")
         raise HTTPException(502, "Sarvam could not make the voice. Try a clear recording of 10 to 15 seconds.")
@@ -84,6 +86,8 @@ def withdraw(person: str):
             raise HTTPException(404, "No voice for this person.")
         try:
             pipeline.delete_voice(row["voice_id"])
+        except pipeline.MissingKey:
+            raise HTTPException(503, pipeline.MISSING_KEY)
         except Exception:
             logging.exception("voice deletion failed")
             raise HTTPException(502, "Sarvam could not delete the voice. It is still recorded here; try again.")
@@ -108,6 +112,8 @@ def make_reading(memory_id: str):
         try:
             language = memory["language"] if memory["language"] in LANGUAGES else None
             pipeline.cloned_speech(voice["voice_id"], memory["text"], language, path)
+        except pipeline.MissingKey:
+            raise HTTPException(503, pipeline.MISSING_KEY)
         except Exception:
             path.unlink(missing_ok=True)
             logging.exception("reading failed")
